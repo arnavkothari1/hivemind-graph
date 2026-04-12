@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #e6eef6;
+  background:
+    radial-gradient(circle at top left, rgba(41, 83, 121, 0.38), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(242, 153, 74, 0.12), transparent 24%),
+    linear-gradient(135deg, #050b12 0%, #09131d 55%, #071019 100%);
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}

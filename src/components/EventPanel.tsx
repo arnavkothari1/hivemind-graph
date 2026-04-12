@@ -27,6 +27,25 @@ export function EventPanel({ event, impactedHoldings }: EventPanelProps) {
 
       <p className="mb-6 text-sm leading-7 text-mist">{event.summary}</p>
 
+      <div className="mb-6 grid grid-cols-2 gap-3">
+        <div className="rounded-2xl border border-ember/15 bg-ember/[0.06] p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ember/75">
+            Trigger
+          </div>
+          <div className="mt-2 text-sm font-semibold text-[#ffe2c8]">
+            Policy shock originates here
+          </div>
+        </div>
+        <div className="rounded-2xl border border-signal/15 bg-signal/[0.06] p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-signal/75">
+            Cascade
+          </div>
+          <div className="mt-2 text-sm font-semibold text-[#d8f6ff]">
+            Edges map exposure into holdings
+          </div>
+        </div>
+      </div>
+
       <div className="mb-7 rounded-3xl border border-white/10 bg-white/5 p-5">
         <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-white/55">
           Initial read
@@ -38,6 +57,16 @@ export function EventPanel({ event, impactedHoldings }: EventPanelProps) {
             </li>
           ))}
         </ul>
+      </div>
+
+      <div className="mb-6 rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+        <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-white/55">
+          Cascade read
+        </div>
+        <div className="space-y-3 text-sm leading-6 text-[#d2dee8]">
+          <p>The event node is intentionally oversized so the causal trigger reads first.</p>
+          <p>Bright paths only mark the active cascade, while ambient context remains faded.</p>
+        </div>
       </div>
 
       <div className="mb-6">
@@ -64,7 +93,7 @@ export function EventPanel({ event, impactedHoldings }: EventPanelProps) {
 
       <div className="mt-auto flex items-center justify-between border-t border-white/10 pt-5 text-xs uppercase tracking-[0.2em] text-white/40">
         <span>{event.timestamp}</span>
-        <span>Graph preview state</span>
+        <span>Phase 2 graph state</span>
       </div>
     </aside>
   );

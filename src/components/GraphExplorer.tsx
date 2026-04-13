@@ -1,9 +1,96 @@
-import { GraphCanvas } from "./GraphCanvas";
+import { useMemo, useState } from "react";
+import { GraphCanvasStable } from "./GraphCanvasStable";
 import { EventPanel } from "./EventPanel";
 import { sampleGraph } from "../lib/sampleData";
+import { buildGraphView } from "../lib/graphView";
+import type { ExplorerMode, GraphFocus, GraphNodeDatum } from "../types/graph";
 
 export function GraphExplorer() {
-  const impactedHoldings = sampleGraph.nodes.filter((node) => node.kind === "holding");
+  const [mode, setMode] = useState<ExplorerMode>("cascade");
+  const [activeFocus, setActiveFocus] = useState<GraphFocus | null>(null);
+  const [hoverFocus, setHoverFocus] = useState<GraphFocus | null>(null);
+
+  const handleModeChange = (nextMode: ExplorerMode) => {
+    setMode(nextMode);
+    setActiveFocus(null);
+    setHoverFocus(null);
+  };
+
+  const expandedNodeIds = useMemo(() => {
+    if (!activeFocus || activeFocus.type === "edge") {
+      return [];
+    }
+
+    return [activeFocus.id];
+  }, [activeFocus]);
+
+  const graphView = useMemo(
+    () => buildGraphView(sampleGraph, expandedNodeIds),
+    [expandedNodeIds],
+  );
+  const impactedHoldings = graphView.nodes.filter((node) => node.kind === "holding");
+  const activeHoldingDetail = activeFocus?.type === "holding"
+    ? sampleGraph.holdingDetails[activeFocus.id]
+    : null;
+  const activeEdgeDetail = activeFocus?.type === "edge"
+    ? sampleGraph.edgeDetails[activeFocus.id]
+    : null;
+  const activeEvent = activeFocus?.type === "event" ? sampleGraph.event : null;
+
+  const resolveNode = (nodeId: string) =>
+    graphView.nodes.find((entry) => entry.id === nodeId) ??
+    sampleGraph.nodes.find((entry) => entry.id === nodeId) ??
+    null;
+
+  const nodeFocus = (node: GraphNodeDatum): GraphFocus =>
+    node.kind === "holding"
+      ? { type: "holding", id: node.id }
+      : { type: "event", id: node.id };
+
+  const handleNodeFocus = (nodeId: string | null) => {
+    if (!nodeId) {
+      setHoverFocus(null);
+      return;
+    }
+
+    const node = resolveNode(nodeId);
+    if (!node || (node.kind !== "event" && node.kind !== "holding")) {
+      setHoverFocus(null);
+      return;
+    }
+
+    setHoverFocus(nodeFocus(node));
+  };
+
+  const handleEdgeFocus = (edgeId: string | null) => {
+    if (!edgeId) {
+      setHoverFocus(null);
+      return;
+    }
+
+    setHoverFocus({ type: "edge", id: edgeId });
+  };
+
+  const handleNodeClick = (nodeId: string) => {
+    const node = resolveNode(nodeId);
+    if (!node || (node.kind !== "event" && node.kind !== "holding")) {
+      return;
+    }
+
+    setHoverFocus(null);
+    setActiveFocus(nodeFocus(node));
+  };
+
+  const handleEdgeClick = (edgeId: string) => {
+    setHoverFocus(null);
+    setActiveFocus({ type: "edge", id: edgeId });
+  };
+
+  const resetView = () => {
+    setMode("cascade");
+    setActiveFocus(null);
+    setHoverFocus(null);
+  };
 
   return (
     <div className="mx-auto flex min-h-screen max-w-[1680px] flex-col px-8 py-8 pb-14 text-white">
@@ -63,6 +150,42 @@ export function GraphExplorer() {
               </div>
             </div>
           </div>
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <button
+                data-testid="toggle-cascade"
+                onClick={() => handleModeChange("cascade")}
+                className={`rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] ${
+                  mode === "cascade"
+                    ? "border border-[#5e4324] bg-[#1a130b] text-[#f2be89]"
+                    : "border border-[#2f332d] bg-[#11130f] text-[#8f8773]"
+                }`}
+              >
+                Show Cascade
+              </button>
+              <button
+                data-testid="toggle-explore"
+                onClick={() => handleModeChange("explore")}
+                className={`rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] ${
+                  mode === "explore"
+                    ? "border border-[#4d6035] bg-[#12170e] text-[#cfe598]"
+                    : "border border-[#2f332d] bg-[#11130f] text-[#8f8773]"
+                }`}
+              >
+                Explore Freely
+              </button>
+              <button
+                data-testid="reset-view"
+                onClick={resetView}
+                className="rounded-full border border-[#2f332d] bg-[#11130f] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8f8773]"
+              >
+                Reset View
+              </button>
+            </div>
+            <div className="rounded-full border border-[#2f332d] bg-[#11130f] px-4 py-2 text-[11px] uppercase tracking-[0.22em] text-[#8f8773]">
+              {mode === "cascade" ? "Guided explanation" : "Expanded context"}
+            </div>
+          </div>
           <div className="mb-5 grid grid-cols-3 gap-3">
             <div className="rounded-2xl border border-[#2f332d] bg-[#10120f] px-4 py-3">
               <div className="text-[11px] uppercase tracking-[0.22em] text-[#746f63]">Muted context</div>
@@ -79,10 +202,27 @@ export function GraphExplorer() {
               </div>
             </div>
           </div>
-          <GraphCanvas data={sampleGraph} />
+          <GraphCanvasStable
+            data={graphView}
+            mode={mode}
+            activeFocus={activeFocus}
+            hoverFocus={hoverFocus}
+            onNodeHover={handleNodeFocus}
+            onEdgeHover={handleEdgeFocus}
+            onNodeClick={handleNodeClick}
+            onEdgeClick={handleEdgeClick}
+          />
         </div>
 
-        <EventPanel event={sampleGraph.event} impactedHoldings={impactedHoldings} />
+        <EventPanel
+          event={sampleGraph.event}
+          impactedHoldings={impactedHoldings}
+          mode={mode}
+          activeFocus={activeFocus}
+          activeEvent={activeEvent}
+          activeHoldingDetail={activeHoldingDetail}
+          activeEdgeDetail={activeEdgeDetail}
+        />
       </section>
 
       <div className="mt-8 flex items-end justify-between gap-6 border-t border-[#201c12] pt-6">

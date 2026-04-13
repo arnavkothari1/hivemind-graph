@@ -1,9 +1,18 @@
+/*
 import { useEffect, useMemo, useRef } from "react";
 import * as d3 from "d3";
-import type { ExplorerDataset, GraphEdgeDatum, GraphNodeDatum } from "../types/graph";
+import type { GraphViewModel } from "../lib/graphView";
+import type { ExplorerMode, GraphEdgeDatum, GraphFocus, GraphNodeDatum } from "../types/graph";
 
 interface GraphCanvasProps {
-  data: ExplorerDataset;
+  data: GraphViewModel;
+  mode: ExplorerMode;
+  activeFocus: GraphFocus | null;
+  hoverFocus: GraphFocus | null;
+  onNodeHover: (nodeId: string | null) => void;
+  onEdgeHover: (edgeId: string | null) => void;
+  onNodeClick: (nodeId: string) => void;
+  onEdgeClick: (edgeId: string) => void;
 }
 
 const CANVAS_WIDTH = 1120;
@@ -54,18 +63,52 @@ const holdingNote = (id: string) => {
   }
 };
 
-const edgePath = (edge: GraphEdgeDatum, nodesById: Map<string, GraphNodeDatum>) => {
+const nodeLeftX = (node: GraphNodeDatum) => {
+  if (node.kind === "event") {
+    return node.x - EVENT_RADIUS + 18;
+  }
+
+  if (node.kind === "holding") {
+    return node.x - HOLDING_WIDTH / 2 + 4;
+  }
+
+  return node.x - CONTEXT_WIDTH / 2 + 4;
+};
+
+const nodeRightX = (node: GraphNodeDatum) => {
+  if (node.kind === "event") {
+    return node.x + EVENT_RADIUS - 18;
+  }
+
+  if (node.kind === "holding") {
+    return node.x + HOLDING_WIDTH / 2 - 8;
+  }
+
+  return node.x + CONTEXT_WIDTH / 2 - 4;
+};
+
+const edgeAnchors = (edge: GraphEdgeDatum, nodesById: Map<string, GraphNodeDatum>) => {
   const source = nodesById.get(edge.source);
   const target = nodesById.get(edge.target);
 
   if (!source || !target) {
+    return null;
+  }
+
+  const startX = source.x <= target.x ? nodeRightX(source) : nodeLeftX(source);
+  const startY = source.y;
+  const endX = source.x <= target.x ? nodeLeftX(target) : nodeRightX(target);
+  const endY = target.y;
+  return { startX, startY, endX, endY };
+};
+
+const edgePath = (edge: GraphEdgeDatum, nodesById: Map<string, GraphNodeDatum>) => {
+  const anchors = edgeAnchors(edge, nodesById);
+  if (!anchors) {
     return "";
   }
 
-  const startX = source.x + EVENT_RADIUS - 18;
-  const startY = source.y;
-  const endX = target.x - HOLDING_WIDTH / 2 + 4;
-  const endY = target.y;
+  const { startX, startY, endX, endY } = anchors;
   const midX = (startX + endX) / 2;
   const bend = endY < startY ? -42 : 42;
 
@@ -75,19 +118,29 @@ const edgePath = (edge: GraphEdgeDatum, nodesById: Map<string, GraphNodeDatum>) 
   return line.toString();
 };
 
-const edgeLabelPosition = (targetId: string) => {
-  if (targetId === "holding-orion") {
-    return { x: 590, y: 206 };
+const edgeLabelPosition = (edge: GraphEdgeDatum, nodesById: Map<string, GraphNodeDatum>) => {
+  const anchors = edgeAnchors(edge, nodesById);
+  if (!anchors) {
+    return { x: 0, y: 0 };
   }
 
-  if (targetId === "holding-vector") {
-    return { x: 690, y: 286 };
-  }
-
-  return { x: 626, y: 388 };
+  const { startX, startY, endX, endY } = anchors;
+  return {
+    x: (startX + endX) / 2,
+    y: (startY + endY) / 2 + (endY < startY ? -20 : 20),
+  };
 };
 
-export function GraphCanvas({ data }: GraphCanvasProps) {
+export function GraphCanvas({
+  data,
+  mode,
+  activeFocus,
+  hoverFocus,
+  onNodeHover,
+  onEdgeHover,
+  onNodeClick,
+  onEdgeClick,
+}: GraphCanvasProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   const nodesById = useMemo(
@@ -190,18 +243,69 @@ export function GraphCanvas({ data }: GraphCanvasProps) {
       .attr("letter-spacing", "0.18em")
       .text("AFFECTED HOLDINGS");
 
+    const activeEdgeId = activeState.activeEdgeId;
+    const activeHoldingId = activeState.activeHoldingId;
+    const activeNodeId = activeState.activeNodeId;
+
+    const edgeTouchesNode = (edge: GraphEdgeDatum, nodeId: string) =>
+      edge.source === nodeId || edge.target === nodeId;
+
+    const edgeOpacity = (edge: GraphEdgeDatum) => {
+      if (activeEdgeId) {
+        return edge.id === activeEdgeId ? 1 : mode === "explore" ? 0.24 : 0.08;
+      }
+
+      if (activeHoldingId) {
+        if (edgeTouchesNode(edge, activeHoldingId)) {
+          return 1;
+        }
+
+        return mode === "explore" ? 0.24 : edge.cascade ? 0.16 : 0.08;
+      }
+
+      if (activeNodeId) {
+        if (edgeTouchesNode(edge, activeNodeId)) {
+          return edge.cascade ? 1 : 0.78;
+        }
+
+        return mode === "explore" ? 0.24 : edge.cascade ? 0.18 : 0.08;
+      }
+
+      if (mode === "explore") {
+        return edge.cascade ? 0.48 : 0.34;
+      }
+
+      return edge.cascade ? 1 : 0.08;
+    };
+
+    const edgeStrokeWidth = (edge: GraphEdgeDatum) => {
+      if (activeEdgeId && edge.id === activeEdgeId) {
+        return 4.6;
+      }
+
+      if (activeHoldingId && edgeTouchesNode(edge, activeHoldingId)) {
+        return 4.2;
+      }
+
+      if (activeNodeId && edgeTouchesNode(edge, activeNodeId)) {
+        return edge.cascade ? 4.2 : 2.3;
+      }
+
+      return edge.cascade ? 3.6 : 1.5;
+    };
+
     const edgeShadow = graphLayer.append("g");
     edgeShadow
       .selectAll("path")
-      .data(data.edges.filter((edge) => edge.cascade))
+      .data(data.edges.filter((edge) => edgeOpacity(edge) > 0.2))
       .enter()
       .append("path")
       .attr("d", (edge) => edgePath(edge, nodesById))
       .attr("fill", "none")
       .attr("stroke", "rgba(224, 188, 110, 0.18)")
-      .attr("stroke-width", 10)
+      .attr("stroke-width", (edge) => (edge.cascade ? 10 : 6))
       .attr("stroke-linecap", "round")
-      .attr("opacity", 0.8);
+      .attr("opacity", (edge) => edgeOpacity(edge) * 0.7);
 
     const edgeGroup = graphLayer.append("g");
     edgeGroup
@@ -211,12 +315,29 @@ export function GraphCanvas({ data }: GraphCanvasProps) {
       .append("path")
       .attr("d", (edge) => edgePath(edge, nodesById))
       .attr("fill", "none")
-      .attr("stroke", (edge) => (edge.cascade ? "url(#cascade-gradient)" : edgeStyle(edge).color))
-      .attr("stroke-width", (edge) => edgeStyle(edge).width)
+      .attr("stroke", (edge) => (edge.cascade ? "url(#cascade-gradient)" : "#3f5147"))
+      .attr("stroke-width", (edge) => edgeStrokeWidth(edge))
       .attr("stroke-linecap", "round")
-      .attr("opacity", (edge) => edgeStyle(edge).opacity)
+      .attr("opacity", (edge) => edgeOpacity(edge))
       .attr("stroke-dasharray", (edge) => (edge.cascade ? "0" : "5 10"))
-      .attr("marker-end", (edge) => (edge.cascade ? "url(#edge-arrow)" : null));
+      .attr("marker-end", (edge) => (edgeOpacity(edge) > 0.18 ? "url(#edge-arrow)" : null));
+
+    graphLayer
+      .append("g")
+      .selectAll("path.edge-hit")
+      .data(data.edges)
+      .enter()
+      .append("path")
+      .attr("class", "edge-hit")
+      .attr("data-testid", (edge) => `edge-${edge.id}`)
+      .attr("d", (edge) => edgePath(edge, nodesById))
+      .attr("fill", "none")
+      .attr("stroke", "transparent")
+      .attr("stroke-width", 22)
+      .style("cursor", "pointer")
+      .on("mouseenter", (_event, edge) => onEdgeHover(edge.id))
+      .on("mouseleave", () => onEdgeHover(null))
+      .on("click", (_event, edge) => onEdgeClick(edge.id));
 
     const edgeLabelGroup = graphLayer.append("g");
     const edgeLabels = edgeLabelGroup
@@ -225,8 +346,9 @@ export function GraphCanvas({ data }: GraphCanvasProps) {
       .enter()
       .append("g")
       .attr("class", "edge-label")
+      .style("opacity", (edge) => Math.max(edgeOpacity(edge), edge.id === activeEdgeId ? 1 : 0.24))
       .attr("transform", (edge) => {
-        const { x, y } = edgeLabelPosition(edge.target);
+        const { x, y } = edgeLabelPosition(edge, nodesById);
         return `translate(${x},${y})`;
       });
 
@@ -258,7 +380,66 @@ export function GraphCanvas({ data }: GraphCanvasProps) {
       .enter()
       .append("g")
       .attr("class", "node")
-      .attr("transform", (node) => `translate(${node.x},${node.y})`);
+      .attr("data-testid", (node) => `node-${node.id}`)
+      .attr("transform", (node) => `translate(${node.x},${node.y})`)
+      .style("cursor", (node) => (node.kind === "event" || node.kind === "holding" ? "pointer" : "default"))
+      .style("opacity", (node) => {
+        if (activeHoldingId) {
+          if (node.id === "event-export-controls" || node.id === activeHoldingId) {
+            return 1;
+          }
+
+          return node.kind === "holding" ? 0.42 : 0.2;
+        }
+
+        if (activeEdgeId) {
+          const edge = data.edges.find((entry) => entry.id === activeEdgeId);
+          if (edge && (edge.source === node.id || edge.target === node.id)) {
+            return 1;
+          }
+
+          return node.kind === "holding" ? 0.42 : 0.2;
+        }
+
+        if (activeNodeId) {
+          if (node.id === activeNodeId) {
+            return 1;
+          }
+
+          const linked = data.edges.some(
+            (edge) =>
+              (edge.source === activeNodeId && edge.target === node.id) ||
+              (edge.target === activeNodeId && edge.source === node.id),
+          );
+
+          if (linked) {
+            return node.kind === "sector" || node.kind === "watcher" ? 0.82 : 1;
+          }
+
+          return node.kind === "holding" ? 0.46 : 0.2;
+        }
+
+        if (mode === "explore") {
+          if (node.kind === "sector" || node.kind === "watcher") {
+            return 0.72;
+          }
+
+          return 1;
+        }
+
+        if (node.kind === "sector" || node.kind === "watcher") {
+          return 0.42;
+        }
+
+        return 1;
+      })
+      .on("mouseenter", (_event, node) => onNodeHover(node.id))
+      .on("mouseleave", () => onNodeHover(null))
+      .on("click", (_event, node) => {
+        if (node.kind === "event" || node.kind === "holding") {
+          onNodeClick(node.id);
+        }
+      });
 
     const eventGroup = nodeGroup.filter((node) => node.kind === "event");
     eventGroup
@@ -282,7 +463,8 @@ export function GraphCanvas({ data }: GraphCanvasProps) {
       .attr("height", HOLDING_HEIGHT)
       .attr("rx", 26)
       .attr("fill", "rgba(164, 223, 114, 0.09)")
-      .attr("stroke", "rgba(220, 239, 186, 0.22)");
+      .attr("stroke", "rgba(220, 239, 186, 0.22)")
+      .attr("stroke-width", (node) => (node.id === activeHoldingId ? 2.6 : 1));
     holdingGroup
       .append("rect")
       .attr("x", -HOLDING_WIDTH / 2)
@@ -292,7 +474,7 @@ export function GraphCanvas({ data }: GraphCanvasProps) {
       .attr("rx", 26)
       .attr("fill", "url(#holding-gradient)")
       .attr("stroke", "#edf7ca")
-      .attr("stroke-width", 1.6);
+      .attr("stroke-width", (node) => (node.id === activeHoldingId ? 2.4 : 1.6));
 
     const contextGroup = nodeGroup.filter((node) => node.kind !== "event" && node.kind !== "holding");
     contextGroup
@@ -303,7 +485,8 @@ export function GraphCanvas({ data }: GraphCanvasProps) {
       .attr("height", CONTEXT_HEIGHT)
       .attr("rx", 18)
       .attr("fill", "rgba(17, 24, 21, 0.55)")
-      .attr("stroke", "rgba(68, 80, 74, 0.28)");
+      .attr("stroke", "rgba(68, 80, 74, 0.28)")
+      .attr("stroke-width", 1);
 
     const eventLabel = eventGroup
       .append("text")
@@ -400,7 +583,18 @@ export function GraphCanvas({ data }: GraphCanvasProps) {
       .attr("font-weight", 600)
       .attr("letter-spacing", "0.08em")
       .text("GHOSTED CONTEXT");
-  }, [data, nodesById]);
+  }, [
+    activeState.activeNodeId,
+    activeState.activeEdgeId,
+    activeState.activeHoldingId,
+    data,
+    mode,
+    nodesById,
+    onEdgeClick,
+    onEdgeHover,
+    onNodeClick,
+    onNodeHover,
+  ]);
 
   return (
     <div
@@ -425,3 +619,5 @@ export function GraphCanvas({ data }: GraphCanvasProps) {
     </div>
   );
 }
+*/
+export { GraphCanvasStable as GraphCanvas } from "./GraphCanvasStable";

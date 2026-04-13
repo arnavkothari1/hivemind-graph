@@ -1,32 +1,29 @@
-import type { ExplorerDataset, ExplorerMode, GraphEdgeDatum, GraphNodeDatum } from "../types/graph";
+import type { ExplorerDataset, GraphEdgeDatum, GraphNodeDatum } from "../types/graph";
 
-export interface GraphRenderState {
+export interface GraphViewModel {
   nodes: GraphNodeDatum[];
   edges: GraphEdgeDatum[];
 }
 
-export function getGraphRenderState(
+export function buildGraphView(
   dataset: ExplorerDataset,
-  mode: ExplorerMode,
   expandedNodeIds: string[],
-): GraphRenderState {
-  const visibleNodeMap = new Map(dataset.nodes.map((node) => [node.id, node]));
-  const visibleEdgeMap = new Map(dataset.edges.map((edge) => [edge.id, edge]));
+): GraphViewModel {
+  const expansionSet = new Set(expandedNodeIds);
+  const extraNodes: GraphNodeDatum[] = [];
+  const extraEdges: GraphEdgeDatum[] = [];
 
-  const expansionTriggers =
-    mode === "explore"
-      ? Array.from(new Set(["event-export-controls", ...expandedNodeIds]))
-      : expandedNodeIds;
+  for (const expansion of dataset.expansions) {
+    if (!expansionSet.has(expansion.triggerNodeId)) {
+      continue;
+    }
 
-  dataset.expansions
-    .filter((expansion) => expansionTriggers.includes(expansion.triggerNodeId))
-    .forEach((expansion) => {
-      expansion.nodes.forEach((node) => visibleNodeMap.set(node.id, node));
-      expansion.edges.forEach((edge) => visibleEdgeMap.set(edge.id, edge));
-    });
+    extraNodes.push(...expansion.nodes);
+    extraEdges.push(...expansion.edges);
+  }
 
   return {
-    nodes: Array.from(visibleNodeMap.values()),
-    edges: Array.from(visibleEdgeMap.values()),
+    nodes: [...dataset.nodes, ...extraNodes],
+    edges: [...dataset.edges, ...extraEdges],
   };
 }

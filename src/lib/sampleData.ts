@@ -71,6 +71,22 @@ export const sampleGraph: ExplorerDataset = {
   ],
   edges: [
     {
+      id: "suppliers-event",
+      source: "sector-suppliers",
+      target: "event-export-controls",
+      label: "supply dependency",
+      strength: "low",
+      cascade: false,
+    },
+    {
+      id: "oems-event",
+      source: "sector-oems",
+      target: "event-export-controls",
+      label: "demand pressure",
+      strength: "low",
+      cascade: false,
+    },
+    {
       id: "event-orion",
       source: "event-export-controls",
       target: "holding-orion",
@@ -125,6 +141,20 @@ export const sampleGraph: ExplorerDataset = {
     },
   },
   edgeDetails: {
+    "suppliers-event": {
+      id: "suppliers-event",
+      dependencyPercent: "17%",
+      switchingCost: "Medium",
+      significance: "Background context",
+      pathExplanation: "The supplier layer is upstream of the event and becomes more visible once the user leaves the guided cascade view.",
+    },
+    "oems-event": {
+      id: "oems-event",
+      dependencyPercent: "14%",
+      switchingCost: "Low",
+      significance: "Background context",
+      pathExplanation: "OEM demand reset is part of the wider context, but it is intentionally receded in the opening explanation state.",
+    },
     "event-orion": {
       id: "event-orion",
       dependencyPercent: "38%",
@@ -145,6 +175,41 @@ export const sampleGraph: ExplorerDataset = {
       switchingCost: "Medium",
       significance: "Cost transmission",
       pathExplanation: "Atlas sees the event through procurement repricing, which raises replacement cost across its current infrastructure plan.",
+    },
+    "event-risk-desk": {
+      id: "event-risk-desk",
+      dependencyPercent: "100%",
+      switchingCost: "Low",
+      significance: "Monitoring branch",
+      pathExplanation: "Selecting the event can reveal the monitoring desk that picks up the first escalation once the policy shock lands.",
+    },
+    "event-alt-suppliers": {
+      id: "event-alt-suppliers",
+      dependencyPercent: "12%",
+      switchingCost: "Medium",
+      significance: "Fallback branch",
+      pathExplanation: "Alternative suppliers only appear once the user expands the trigger and looks beyond the core explanation path.",
+    },
+    "orion-eu-channel": {
+      id: "orion-eu-channel",
+      dependencyPercent: "27%",
+      switchingCost: "High",
+      significance: "Channel exposure",
+      pathExplanation: "Orion's European channel is the narrow route that makes this holding especially sensitive to the event.",
+    },
+    "vector-assembly-line": {
+      id: "vector-assembly-line",
+      dependencyPercent: "24%",
+      switchingCost: "Medium",
+      significance: "Operational branch",
+      pathExplanation: "Vector's assembly line is the first one-hop operational dependency revealed when the holding is expanded.",
+    },
+    "atlas-procurement": {
+      id: "atlas-procurement",
+      dependencyPercent: "19%",
+      switchingCost: "Medium",
+      significance: "Procurement branch",
+      pathExplanation: "Atlas expands into procurement review because replacement cost becomes the next one-hop decision point.",
     },
   },
   expansions: [

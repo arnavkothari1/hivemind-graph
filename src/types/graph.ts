@@ -46,6 +46,13 @@ export interface EdgeDetail {
   pathExplanation: string;
 }
 
+export type GraphFocusType = "event" | "holding" | "edge";
+
+export interface GraphFocus {
+  type: GraphFocusType;
+  id: string;
+}
+
 export interface GraphExpansion {
   triggerNodeId: string;
   nodes: GraphNodeDatum[];

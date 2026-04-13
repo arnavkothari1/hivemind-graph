@@ -4,80 +4,78 @@ import { sampleGraph } from "../lib/sampleData";
 
 export function GraphExplorer() {
   const impactedHoldings = sampleGraph.nodes.filter((node) => node.kind === "holding");
-  const cascadeCount = sampleGraph.edges.filter((edge) => edge.cascade).length;
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-[1680px] flex-col px-8 py-8 text-white">
+    <div className="mx-auto flex min-h-screen max-w-[1680px] flex-col px-8 py-8 pb-14 text-white">
       <header className="mb-6 flex items-end justify-between gap-6">
         <div>
-          <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.32em] text-signal/80">
-            Hivemind - Event-triggered graph exploration
+          <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.32em] text-[#bca56f]">
+            Feature 3 - Event-triggered graph exploration
           </div>
-          <h1 className="max-w-3xl text-[42px] font-semibold leading-[1.05]">
-            Convert a feed event into a focused causal graph in one click.
+          <h1
+            className="max-w-4xl text-[60px] font-semibold leading-[0.96] text-[#f5efe1]"
+            style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+          >
+            One event reveals the hidden shape of portfolio impact.
           </h1>
-          <p className="mt-4 max-w-2xl text-[15px] leading-7 text-[#9bb0c3]">
-            The opening state privileges explanation over exploration: one trigger, one visible
-            cascade, and two holdings already framed as exposed.
+          <p className="mt-4 max-w-2xl text-[15px] leading-7 text-[#948d7c]">
+            This entry state is a guided x-ray, not a network explorer. The layout is fixed, the
+            path is explicit, and the holdings most exposed to the shock are already isolated.
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.24em] text-white/55">
-            Static review mode
+          <div className="rounded-full border border-[#4b4228] bg-[#151209] px-4 py-2 text-xs uppercase tracking-[0.24em] text-[#bca56f]">
+            Deterministic review mode
           </div>
-          <button className="rounded-full border border-signal/30 bg-signal/10 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.24em] text-signal">
+          <button className="rounded-full border border-[#5b4a25] bg-[#17130b] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.24em] text-[#d7bf71]">
             See in Graph
           </button>
         </div>
       </header>
 
       <section className="grid items-start grid-cols-[minmax(0,1.75fr)_420px] gap-6">
-        <div className="h-fit rounded-[32px] border border-white/8 bg-[linear-gradient(180deg,rgba(9,17,26,0.9),rgba(5,9,15,0.88))] p-6 shadow-panel">
+        <div className="h-fit rounded-[32px] border border-[#2c2718] bg-[linear-gradient(180deg,rgba(12,11,8,0.96),rgba(8,8,6,0.96))] p-6 shadow-panel">
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>
-              <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-white/45">
-                Graph center
+              <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#776f5b]">
+                Causal flow
               </div>
-              <h2 className="text-[24px] font-semibold leading-tight text-white">
-                Export Controls cascade across exposed holdings
+              <h2
+                className="text-[40px] font-semibold leading-[0.98] text-[#f3ebdc]"
+                style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+              >
+                Export controls pass straight into three holdings.
               </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#91a6b8]">
-                Brighter edges mark the active cascade from the event to holdings and into the
-                watchlist. Muted suppliers and OEM context stay present without competing for
-                attention.
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-[#978f7e]">
+                Muted context stays on the left edge. The event anchor owns the center. Every bright
+                curve resolves into a named holding on the right.
               </p>
             </div>
-            <div className="grid min-w-[280px] grid-cols-3 gap-2 text-[11px] uppercase tracking-[0.22em] text-white/55">
-              <div className="rounded-full border border-ember/30 bg-ember/10 px-3 py-2 text-center text-[#ffd8b2]">
+            <div className="grid min-w-[308px] grid-cols-3 gap-2 text-[11px] uppercase tracking-[0.22em] text-white/55">
+              <div className="rounded-full border border-[#2f332d] bg-[#11130f] px-3 py-2 text-center text-[#827c70]">
+                Context
+              </div>
+              <div className="rounded-full border border-[#5e4324] bg-[#1a130b] px-3 py-2 text-center text-[#f2be89]">
                 Event
               </div>
-              <div className="rounded-full border border-signal/25 bg-signal/10 px-3 py-2 text-center text-[#c9f0ff]">
-                Cascade
-              </div>
-              <div className="rounded-full border border-hold/25 bg-hold/10 px-3 py-2 text-center text-[#daf8ad]">
+              <div className="rounded-full border border-[#4d6035] bg-[#12170e] px-3 py-2 text-center text-[#cfe598]">
                 Holdings
               </div>
             </div>
           </div>
           <div className="mb-5 grid grid-cols-3 gap-3">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
-              <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">Trigger</div>
-              <div className="mt-1 text-lg font-semibold text-white">1 event</div>
+            <div className="rounded-2xl border border-[#2f332d] bg-[#10120f] px-4 py-3">
+              <div className="text-[11px] uppercase tracking-[0.22em] text-[#746f63]">Muted context</div>
+              <div className="mt-1 text-lg font-semibold text-[#ece3d3]">2 ghosted nodes</div>
             </div>
-            <div className="rounded-2xl border border-signal/20 bg-signal/[0.05] px-4 py-3">
-              <div className="text-[11px] uppercase tracking-[0.22em] text-signal/70">
-                Cascade paths
-              </div>
-              <div className="mt-1 text-lg font-semibold text-white">
-                {cascadeCount} emphasized edges
-              </div>
+            <div className="rounded-2xl border border-[#5e4324] bg-[#171109] px-4 py-3">
+              <div className="text-[11px] uppercase tracking-[0.22em] text-[#cb9c63]">Anchor event</div>
+              <div className="mt-1 text-lg font-semibold text-[#f3ebdc]">1 policy trigger</div>
             </div>
-            <div className="rounded-2xl border border-hold/20 bg-hold/[0.05] px-4 py-3">
-              <div className="text-[11px] uppercase tracking-[0.22em] text-hold/70">
-                Affected holdings
-              </div>
-              <div className="mt-1 text-lg font-semibold text-white">
-                {impactedHoldings.length} in first ring
+            <div className="rounded-2xl border border-[#4d6035] bg-[#10150e] px-4 py-3">
+              <div className="text-[11px] uppercase tracking-[0.22em] text-[#aeca76]">Outcome</div>
+              <div className="mt-1 text-lg font-semibold text-[#f3ebdc]">
+                {impactedHoldings.length} holdings in review
               </div>
             </div>
           </div>
@@ -86,6 +84,18 @@ export function GraphExplorer() {
 
         <EventPanel event={sampleGraph.event} impactedHoldings={impactedHoldings} />
       </section>
+
+      <div className="mt-8 flex items-end justify-between gap-6 border-t border-[#201c12] pt-6">
+        <p
+          className="max-w-3xl text-[34px] font-semibold leading-[1.02] text-[#ebe1cf]"
+          style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+        >
+          Three holdings now sit inside the first blast radius of the event.
+        </p>
+        <div className="rounded-full border border-[#4b4228] bg-[#151209] px-4 py-2 text-[11px] uppercase tracking-[0.24em] text-[#bca56f]">
+          Entry state only
+        </div>
+      </div>
     </div>
   );
 }

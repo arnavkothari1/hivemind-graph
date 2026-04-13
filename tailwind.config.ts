@@ -17,6 +17,7 @@ export default {
       },
       fontFamily: {
         sans: ["'Plus Jakarta Sans'", "ui-sans-serif", "system-ui"],
+        display: ["'Cormorant Garamond'", "ui-serif", "Georgia"],
       },
     },
   },

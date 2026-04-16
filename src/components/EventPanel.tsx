@@ -1,203 +1,191 @@
-import type {
-  EdgeDetail,
-  EventBrief,
-  ExplorerMode,
-  GraphFocus,
-  GraphNodeDatum,
-  HoldingDetail,
-} from "../types/graph";
+import type { EdgeDetail, EventBrief, ExplorerMode, GraphFocus, HoldingDetail, RelatedNodeDetail } from "../types/graph";
 
 interface EventPanelProps {
   event: EventBrief;
-  impactedHoldings: GraphNodeDatum[];
+  holdingDetails: HoldingDetail[];
+  visibleHoldingIds: string[];
+  overflowCount: number;
+  showAllHoldings: boolean;
   mode: ExplorerMode;
   activeFocus: GraphFocus | null;
-  activeEvent: EventBrief | null;
   activeHoldingDetail: HoldingDetail | null;
-  activeEdgeDetail: EdgeDetail | null;
+  activePathDetail: EdgeDetail | null;
+  activeRelatedNodeDetail: RelatedNodeDetail | null;
+  visibleRelatedCount: number;
+  visiblePathCount: number;
+  onHoldingSelect: (holdingId: string) => void;
+  onToggleHoldings: () => void;
+  onClearSelection: () => void;
 }
 
 export function EventPanel({
   event,
-  impactedHoldings,
+  holdingDetails,
+  visibleHoldingIds,
+  overflowCount,
+  showAllHoldings,
   mode,
   activeFocus,
-  activeEvent,
   activeHoldingDetail,
-  activeEdgeDetail,
+  activePathDetail,
+  activeRelatedNodeDetail,
+  visibleRelatedCount,
+  visiblePathCount,
+  onHoldingSelect,
+  onToggleHoldings,
+  onClearSelection,
 }: EventPanelProps) {
-  const focusLabel = activeEdgeDetail
-    ? "Selected path"
+  const visibleHoldingSet = new Set(visibleHoldingIds);
+  const listedHoldings = showAllHoldings ? holdingDetails : holdingDetails.slice(0, 4);
+  const isExploreContext = mode === "explore" && !activeFocus;
+  const focusLabel = activePathDetail
+    ? "Path detail"
     : activeHoldingDetail
-      ? "Selected holding"
-      : activeEvent
-        ? "Selected event"
-      : mode === "explore"
-        ? "Explore freely"
-        : "Outcome";
+      ? "Holding detail"
+      : activeRelatedNodeDetail
+        ? "Related node detail"
+        : isExploreContext
+          ? "Relationship context"
+          : "Event summary";
 
   return (
-    <aside
-      data-testid="event-panel"
-      className="flex h-full flex-col rounded-[28px] border border-[#2c2718] bg-[rgba(9,9,7,0.92)] p-7 shadow-panel backdrop-blur"
-    >
-      <div className="mb-8 flex items-start justify-between gap-4">
-        <div>
-          <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#bca56f]">
-            {event.severity}
-          </div>
-          <h2
-            className="max-w-sm text-[42px] font-semibold leading-[0.96] text-[#f4ecdd]"
-            style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
-          >
-            {event.title}
-          </h2>
-        </div>
-        <div className="rounded-full border border-[#5c4325] bg-[#18120a] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#f0bc89]">
-          Trigger
-        </div>
-      </div>
+    <aside data-testid="event-panel" className="flex h-full flex-col bg-[#0d0e12] p-7">
+      <div className="mb-8 text-[12px] font-semibold uppercase tracking-[0.24em] text-[#ea6d30]">Intelligence Panel</div>
 
-      <p className="mb-6 text-[14px] leading-7 text-[#9d9687]">{event.summary}</p>
-
-      <div className="mb-6 rounded-3xl border border-[#3e3622] bg-[#151109] p-5">
-        <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#bca56f]">
-          {focusLabel}
-        </div>
-        {activeEdgeDetail ? (
-          <div className="rounded-2xl border border-[#5a4a24] bg-[linear-gradient(180deg,rgba(241,145,66,0.12),rgba(213,185,111,0.04))] p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#efc38b]">
-              Edge metadata
+      <div className="mb-7">
+        <h2 className="mb-4 text-[22px] font-semibold text-[#ede7df]">{focusLabel}</h2>
+        {activePathDetail ? (
+          <div className="rounded-2xl border border-[#5b2d18] bg-[rgba(42,23,18,0.65)] p-5">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#ea6d30]">Path detail</div>
+            <div className="mt-3 text-lg font-semibold text-[#f1ebe3]">{activePathDetail.title ?? activePathDetail.significance}</div>
+            <div className="mt-2 text-sm text-[#8e8278]">{activePathDetail.fromLabel} to {activePathDetail.toLabel}</div>
+            <div className="mt-4 grid grid-cols-2 gap-3 text-sm text-[#ddd3c8]">
+              <div><div className="text-[10px] uppercase tracking-[0.18em] text-[#83766c]">Dependency</div><div className="mt-1 font-semibold">{activePathDetail.dependencyPercent}</div></div>
+              <div><div className="text-[10px] uppercase tracking-[0.18em] text-[#83766c]">Window</div><div className="mt-1 font-semibold">{activePathDetail.estimatedWindow ?? activePathDetail.switchingCost}</div></div>
+              <div><div className="text-[10px] uppercase tracking-[0.18em] text-[#83766c]">Switching cost</div><div className="mt-1 font-semibold">{activePathDetail.switchingCost}</div></div>
+              <div><div className="text-[10px] uppercase tracking-[0.18em] text-[#83766c]">Significance</div><div className="mt-1 font-semibold">{activePathDetail.significance}</div></div>
             </div>
-            <div className="mt-2 text-lg font-semibold text-[#f2ecd9]">{activeEdgeDetail.significance}</div>
-            <div className="mt-3 grid grid-cols-2 gap-3 text-sm text-[#eadfca]">
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.18em] text-[#a99874]">Dependency</div>
-                <div className="mt-1 font-semibold">{activeEdgeDetail.dependencyPercent}</div>
+            {activePathDetail.componentsOrServices?.length ? (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {activePathDetail.componentsOrServices.map((item) => (
+                  <span key={item} className="rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] uppercase tracking-[0.16em] text-[#b8aea4]">{item}</span>
+                ))}
               </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.18em] text-[#a99874]">Switching cost</div>
-                <div className="mt-1 font-semibold">{activeEdgeDetail.switchingCost}</div>
-              </div>
-            </div>
-            <p className="mt-3 text-sm leading-6 text-[#d8ccb5]">{activeEdgeDetail.pathExplanation}</p>
+            ) : null}
+            <p className="mt-4 text-sm leading-7 text-[#d8cabd]">{activePathDetail.pathExplanation}</p>
           </div>
         ) : activeHoldingDetail ? (
-          <div className="rounded-2xl border border-[#4d6035] bg-[linear-gradient(180deg,rgba(169,214,106,0.12),rgba(169,214,106,0.04))] p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#b7d17e]">
-              Holding impact
+          <div className="rounded-2xl border p-5" style={{ borderColor: `${activeHoldingDetail.accentColor ?? "#4d6035"}55`, background: "rgba(24,24,20,0.72)" }}>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.22em]" style={{ color: activeHoldingDetail.accentColor ?? "#b7d17e" }}>Holding detail</div>
+            <div className="mt-3 flex items-end justify-between gap-3">
+              <div><div className="text-lg font-semibold text-[#f1ebe3]">{activeHoldingDetail.title}</div><div className="text-sm text-[#847a72]">{activeHoldingDetail.company}</div></div>
+              <div className="text-right text-lg font-semibold" style={{ color: activeHoldingDetail.accentColor ?? "#b7d17e" }}>{activeHoldingDetail.estimatedMove}</div>
             </div>
-            <div className="mt-2 text-lg font-semibold text-[#f2ecd9]">{activeHoldingDetail.title}</div>
-            <p className="mt-2 text-sm leading-6 text-[#cfe0ae]">{activeHoldingDetail.summary}</p>
-            <div className="mt-3 grid grid-cols-2 gap-3 text-sm text-[#ecf3da]">
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.18em] text-[#8fa970]">Dependency</div>
-                <div className="mt-1 font-semibold">{activeHoldingDetail.dependencyPercent}</div>
-              </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.18em] text-[#8fa970]">Switching cost</div>
-                <div className="mt-1 font-semibold">{activeHoldingDetail.switchingCost}</div>
-              </div>
+            <p className="mt-3 text-sm leading-7 text-[#d5cec5]">{activeHoldingDetail.summary}</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 text-sm text-[#ecf3da]">
+              <div><div className="text-[10px] uppercase tracking-[0.18em] text-[#847a72]">Severity rank</div><div className="mt-1 font-semibold">#{activeHoldingDetail.severityRank}</div></div>
+              <div><div className="text-[10px] uppercase tracking-[0.18em] text-[#847a72]">Dependency</div><div className="mt-1 font-semibold">{activeHoldingDetail.dependencyPercent}</div></div>
+              <div><div className="text-[10px] uppercase tracking-[0.18em] text-[#847a72]">Exposure</div><div className="mt-1 font-semibold">{activeHoldingDetail.exposureLabel}</div></div>
+              <div><div className="text-[10px] uppercase tracking-[0.18em] text-[#847a72]">Switching cost</div><div className="mt-1 font-semibold">{activeHoldingDetail.switchingCost}</div></div>
+              <div><div className="text-[10px] uppercase tracking-[0.18em] text-[#847a72]">Portfolio share</div><div className="mt-1 font-semibold">{activeHoldingDetail.exposurePercent}</div></div>
             </div>
-            <p className="mt-3 text-sm leading-6 text-[#d8e8bc]">{activeHoldingDetail.pathExplanation}</p>
+            <p className="mt-4 text-sm leading-7 text-[#d8e8bc]">{activeHoldingDetail.pathExplanation}</p>
           </div>
-        ) : activeEvent ? (
-          <div className="rounded-2xl border border-[#5a4a24] bg-[linear-gradient(180deg,rgba(241,145,66,0.12),rgba(213,185,111,0.04))] p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#efc38b]">
-              Trigger focus
+        ) : activeRelatedNodeDetail ? (
+          <div className="rounded-2xl border border-[#28403a] bg-[rgba(16,31,26,0.74)] p-5">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7fd06d]">Related node</div>
+            <div className="mt-3 text-lg font-semibold text-[#f1ebe3]">{activeRelatedNodeDetail.title}</div>
+            <div className="mt-2 text-sm text-[#83a396]">{activeRelatedNodeDetail.typeLabel}</div>
+            <p className="mt-4 text-sm leading-7 text-[#c9ddd5]">{activeRelatedNodeDetail.summary}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {activeRelatedNodeDetail.connectedIds.map((connectedId) => (
+                <span key={connectedId} className="rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] uppercase tracking-[0.14em] text-[#b7cbc1]">
+                  {connectedId.replace("holding-", "").replace("watcher-", "").replace("event-", "")}
+                </span>
+              ))}
             </div>
-            <div className="mt-2 text-lg font-semibold text-[#f2ecd9]">Event anchor selected</div>
-            <p className="mt-2 text-sm leading-6 text-[#d8ccb5]">
-              The selected event becomes the only anchor. Direct consequences and one-hop monitoring
-              branches stay visible while unrelated context recedes.
-            </p>
-            <div className="mt-3 grid grid-cols-2 gap-3 text-sm text-[#eadfca]">
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.18em] text-[#a99874]">Primary effect</div>
-                <div className="mt-1 font-semibold">Licensing friction</div>
-              </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.18em] text-[#a99874]">Review scope</div>
-                <div className="mt-1 font-semibold">Direct 1-hop only</div>
-              </div>
+          </div>
+        ) : isExploreContext ? (
+          <div className="rounded-2xl border border-[#28403a] bg-[rgba(16,31,26,0.74)] p-5">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7fd06d]">Relationship context</div>
+            <div className="mt-3 text-lg font-semibold text-[#f1ebe3]">{event.title}</div>
+            <p className="mt-3 text-sm leading-7 text-[#c9ddd5]">Explore mode widens the event neighborhood so related nodes and non-cascade branches remain readable while the event stays in frame.</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 text-sm text-[#dcece5]">
+              <div><div className="text-[10px] uppercase tracking-[0.18em] text-[#6e8e81]">Visible related nodes</div><div className="mt-1 font-semibold">{visibleRelatedCount}</div></div>
+              <div><div className="text-[10px] uppercase tracking-[0.18em] text-[#6e8e81]">Visible relationships</div><div className="mt-1 font-semibold">{visiblePathCount}</div></div>
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border border-[#4d6035] bg-[linear-gradient(180deg,rgba(169,214,106,0.12),rgba(169,214,106,0.04))] p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#b7d17e]">
-              Portfolio impact
+          <div className="rounded-2xl border border-[#5b2d18] bg-[rgba(42,23,18,0.65)] p-5">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#ea6d30]">Event summary</div>
+            <div className="mt-3 text-lg font-semibold text-[#f1ebe3]">{event.title}</div>
+            <p className="mt-3 text-sm leading-7 text-[#d8cabd]">{event.summary}</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 text-sm text-[#eadfca]">
+              <div><div className="text-[10px] uppercase tracking-[0.18em] text-[#83766c]">Impact score</div><div className="mt-1 font-semibold">{event.impactScore}</div></div>
+              <div><div className="text-[10px] uppercase tracking-[0.18em] text-[#83766c]">Affected holdings</div><div className="mt-1 font-semibold">{holdingDetails.length}</div></div>
             </div>
-            <div className="mt-2 text-lg font-semibold text-[#f2ecd9]">
-              {mode === "explore"
-                ? "Muted context is now visible around the cascade"
-                : "Three holdings move into review now"}
+            <div className="mt-4 space-y-3">
+              {event.cascadeSummary.map((item) => (
+                <p key={item} className="text-sm leading-7 text-[#d8cabd]">{item}</p>
+              ))}
             </div>
-            <p className="mt-2 text-sm leading-6 text-[#cfe0ae]">
-              {mode === "explore"
-                ? "Explore Freely de-emphasizes the guided path and lets one-hop context stay visible without changing the fixed composition."
-                : "The entry state narrows the blast radius to the names most likely to reprice first."}
-            </p>
           </div>
         )}
       </div>
 
-      <div className="mb-5 rounded-3xl border border-white/10 bg-white/5 p-5">
-        <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-white/55">
-          What happened
-        </div>
-        <ul className="space-y-2">
-          {event.narrative.map((point) => (
-            <li key={point} className="text-sm leading-[1.65] text-[#d2dee8]">
-              {point}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="mb-6 rounded-3xl border border-[#262217] bg-[#0f100b] p-5">
-        <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-white/55">
-          Why this matters
-        </div>
-        <p className="text-sm leading-6 text-[#d3d8c9]">
-          {activeEdgeDetail
-            ? "Edges expose the mechanics of the shock: dependency level, switching cost, and why this path matters."
-            : activeHoldingDetail
-              ? "Holding focus keeps the event anchored while isolating one downstream consequence at a time."
-              : activeEvent
-                ? "Event focus reveals the trigger as the single cause. Expansion stays narrow and deterministic so the graph still reads as an explanation."
-              : "The event node is the cause. The three cards on the right are the immediate portfolio consequence. Nothing else competes with that first read."}
-        </p>
-      </div>
-
-      <div className="mb-6">
-        <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-white/55">
-          Holdings in focus
-        </div>
-        <div className="space-y-3">
-          {impactedHoldings.map((holding) => (
-            <div
-              key={holding.id}
-              className={`rounded-2xl border p-4 ${
-                activeFocus?.type === "holding" && activeFocus.id === holding.id
-                  ? "border-[#b7d17e] bg-[linear-gradient(180deg,rgba(183,209,126,0.22),rgba(169,214,106,0.08))]"
-                  : "border-[#4d6035] bg-[linear-gradient(180deg,rgba(169,214,106,0.14),rgba(169,214,106,0.05))]"
-              }`}
-            >
-              <div className="mb-1 flex items-center justify-between gap-3">
-                <div className="font-semibold text-[#eefad9]">{holding.label}</div>
-                <div className="rounded-full border border-[#697e48] px-2.5 py-1 text-[10px] uppercase tracking-[0.22em] text-[#eff8df]">
-                  {activeFocus?.type === "holding" && activeFocus.id === holding.id ? "Selected" : "Review"}
-                </div>
-              </div>
-              <div className="text-sm leading-6 text-[#d6ebbb]">{holding.description}</div>
+      <div className="mb-8">
+        <div className="mb-4 text-[12px] font-semibold uppercase tracking-[0.26em] text-[#67615d]">Categories</div>
+        <div className="flex flex-wrap gap-3">
+          {(event.categories ?? []).map((category, index) => (
+            <div key={category} className={`rounded-md border px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] ${index === 0 ? "border-[#5c2d15] bg-[rgba(234,88,12,0.08)] text-[#ea6d30]" : "border-white/10 bg-white/[0.03] text-[#67615d]"}`}>
+              {category}
             </div>
           ))}
         </div>
       </div>
 
-      <div className="mt-auto flex items-center justify-between border-t border-white/10 pt-5 text-xs uppercase tracking-[0.2em] text-white/40">
+      <div className="mb-6">
+        <div className="mb-4 text-[12px] font-semibold uppercase tracking-[0.26em] text-[#67615d]">Holdings in focus</div>
+        <div className="space-y-3">
+          {listedHoldings.map((holding) => (
+            <button
+              key={holding.id}
+              data-testid={`panel-holding-${holding.id}`}
+              onClick={() => onHoldingSelect(holding.id)}
+              className={`w-full rounded-2xl border p-4 text-left ${activeFocus?.type === "holding" && activeFocus.id === holding.id ? "border-white/15 bg-white/[0.06]" : "border-white/10 bg-white/[0.03]"} ${visibleHoldingSet.has(holding.id) ? "" : "opacity-80"}`}
+            >
+              <div className="mb-1 flex items-center justify-between gap-3">
+                <div className="font-semibold" style={{ color: activeFocus?.type === "holding" && activeFocus.id === holding.id ? "#f1ebe3" : "#dbd4ca" }}>{holding.title}</div>
+                <div className="font-semibold" style={{ color: holding.accentColor ?? "#dbd4ca" }}>{holding.estimatedMove}</div>
+              </div>
+              <div className="flex items-center justify-between gap-3 text-sm uppercase tracking-[0.12em] text-[#6f6661]">
+                <span>{holding.exposureLabel}</span>
+                <span>#{holding.severityRank}</span>
+              </div>
+            </button>
+          ))}
+          {overflowCount > 0 ? (
+            <button
+              data-testid="toggle-overflow-holdings"
+              onClick={onToggleHoldings}
+              className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9f9890]"
+            >
+              {showAllHoldings ? "Show ranked top holdings" : `Show ${overflowCount} more affected holdings`}
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="mb-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+        <div className="mb-3 text-[12px] font-semibold uppercase tracking-[0.22em] text-[#67615d]">State controls</div>
+        <button data-testid="panel-clear-selection" onClick={onClearSelection} className="rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8e8780]">
+          Clear selection
+        </button>
+      </div>
+
+      <div className="mt-auto flex items-center justify-between border-t border-white/5 pt-5 text-xs uppercase tracking-[0.2em] text-[#504b46]">
         <span>{event.timestamp}</span>
-        <span>Feature 3 interaction state</span>
+        <span>{mode === "cascade" ? "Cascade state" : "Explore state"}</span>
       </div>
     </aside>
   );

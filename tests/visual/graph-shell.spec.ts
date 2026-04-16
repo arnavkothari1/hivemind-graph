@@ -21,30 +21,46 @@ const captureState = async (page: Page, stateName: string) => {
 
 test("captures the feature 3 interaction states", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /one event reveals/i })).toBeVisible();
+  await expect(page.getByText(/Signal/i)).toBeVisible();
   await expect(page.getByText(/show cascade/i)).toBeVisible();
+  await expect(page.getByTestId("event-panel").getByRole("heading", { name: /Event summary/i })).toBeVisible();
+  await expect(page.getByTestId("event-panel").getByText(/^Affected holdings$/i)).toBeVisible();
 
   await captureState(page, "default-event-state");
 
-  await page.getByTestId("node-holding-orion").click();
-  await expect(page.getByText(/Holding impact/i)).toBeVisible();
-  await expect(page.getByTestId("event-panel").getByText(/^Orion Semi$/i).first()).toBeVisible();
-  await page.getByTestId("node-holding-vector").hover();
-  await expect(page.getByTestId("event-panel").getByText(/^Orion Semi$/i).first()).toBeVisible();
+  await page.getByTestId("node-holding-aapl").click();
+  await expect(page.getByTestId("event-panel").getByRole("heading", { name: /Holding detail/i })).toBeVisible();
+  await expect(page.getByTestId("event-panel").getByText(/^AAPL$/i).first()).toBeVisible();
+  await page.getByTestId("node-holding-nvda").hover();
+  await expect(page.getByTestId("event-panel").getByText(/^AAPL$/i).first()).toBeVisible();
   await captureState(page, "holding-selected-state");
 
-  await page.getByTestId("reset-view").click();
-  await expect(page.getByTestId("event-panel").getByText(/^Portfolio impact$/i)).toBeVisible();
-
-  await page.getByTestId("edge-event-orion").click({ force: true });
-  await expect(page.getByText(/Edge metadata/i)).toBeVisible();
+  await page.getByTestId("edge-event-aapl").click({ force: true });
+  await expect(page.getByTestId("event-panel").getByRole("heading", { name: /Path detail/i })).toBeVisible();
   await expect(page.getByTestId("event-panel").getByText(/^Dependency$/i)).toBeVisible();
-  await page.getByTestId("node-holding-vector").hover();
-  await expect(page.getByText(/Edge metadata/i)).toBeVisible();
+  await page.getByTestId("node-holding-nvda").hover();
+  await expect(page.getByTestId("event-panel").getByRole("heading", { name: /Path detail/i })).toBeVisible();
   await captureState(page, "edge-selected-state");
 
-  await page.getByTestId("toggle-explore").hover();
   await page.getByTestId("toggle-explore").click();
   await expect(page.getByText(/Expanded context/i)).toBeVisible();
+  await expect(page.getByTestId("event-panel").getByRole("heading", { name: /^Path detail$/i })).toBeVisible();
+  await page.getByTestId("panel-clear-selection").click();
+  await expect(page.getByTestId("event-panel").getByRole("heading", { name: /^Relationship context$/i })).toBeVisible();
   await captureState(page, "explore-freely-state");
+
+  await page.getByTestId("node-watcher-packaging").click();
+  await expect(page.getByTestId("event-panel").getByRole("heading", { name: /Related node detail/i })).toBeVisible();
+  await expect(page.getByTestId("event-panel").getByText(/Packaging/i).first()).toBeVisible();
+  await captureState(page, "related-node-selected-state");
+
+  await page.getByTestId("toggle-overflow-holdings").click();
+  await page.getByTestId("panel-holding-holding-intc").click();
+  await expect(page.getByTestId("event-panel").getByRole("heading", { name: /Holding detail/i })).toBeVisible();
+  await expect(page.getByTestId("event-panel").getByText(/^INTC$/i).first()).toBeVisible();
+  await captureState(page, "overflow-holding-selected-state");
+
+  await page.getByTestId("reset-view").click();
+  await expect(page.getByTestId("event-panel").getByRole("heading", { name: /^Event summary$/i })).toBeVisible();
+  await captureState(page, "reset-event-state");
 });

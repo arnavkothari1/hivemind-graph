@@ -1,4 +1,4 @@
-export type GraphNodeKind = "event" | "holding" | "sector" | "watcher";
+export type GraphNodeKind = "event" | "holding" | "watcher";
 export type ExplorerMode = "cascade" | "explore";
 
 export interface GraphNodeDatum {
@@ -26,27 +26,54 @@ export interface EventBrief {
   timestamp: string;
   summary: string;
   narrative: string[];
+  cascadeSummary: string[];
+  impactScore?: string;
+  categories?: string[];
+  insight?: string;
 }
 
 export interface HoldingDetail {
   id: string;
   title: string;
+  company?: string;
   summary: string;
   significance: string;
   dependencyPercent: string;
   switchingCost: string;
   pathExplanation: string;
+  estimatedMove?: string;
+  exposureLabel?: string;
+  exposurePercent?: string;
+  accentColor?: string;
+  severityRank: number;
+  severityScore: number;
+  pathIds: string[];
 }
 
 export interface EdgeDetail {
   id: string;
+  fromId: string;
+  toId: string;
+  fromLabel: string;
+  toLabel: string;
   dependencyPercent: string;
   switchingCost: string;
   significance: string;
   pathExplanation: string;
+  title?: string;
+  estimatedWindow?: string;
+  componentsOrServices?: string[];
 }
 
-export type GraphFocusType = "event" | "holding" | "edge";
+export interface RelatedNodeDetail {
+  id: string;
+  title: string;
+  typeLabel: string;
+  summary: string;
+  connectedIds: string[];
+}
+
+export type GraphFocusType = "event" | "holding" | "path" | "related_node";
 
 export interface GraphFocus {
   type: GraphFocusType;
@@ -65,5 +92,6 @@ export interface ExplorerDataset {
   edges: GraphEdgeDatum[];
   holdingDetails: Record<string, HoldingDetail>;
   edgeDetails: Record<string, EdgeDetail>;
+  relatedNodeDetails: Record<string, RelatedNodeDetail>;
   expansions: GraphExpansion[];
 }

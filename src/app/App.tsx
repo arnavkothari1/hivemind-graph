@@ -1,5 +1,5 @@
-import { GraphExplorer } from "../components/GraphExplorer";
+import Feature3V2App from "./Feature3V2App";
 
 export default function App() {
-  return <GraphExplorer />;
+  return <Feature3V2App />;
 }

@@ -1,0 +1,179 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Design tokens ────────────────────────────────────────── */
+:root {
+  --background:   #0D0F12;
+  --foreground:   #E8ECF4;
+
+  --canvas:       #0D0F12;
+  --surface:      #13161B;
+  --panel:        #181C23;
+  --border:       #252A35;
+  --muted:        #3A4152;
+  --dim:          #6B7280;
+
+  --cyan:         #00E5CC;
+  --cyan-dim:     #00B5A0;
+  --disruption:   #FF4444;
+  --warning:      #F59E0B;
+  --healthy:      #22C55E;
+  --neutral:      #8B9CB8;
+
+  --font-mono:    var(--font-ibm-plex-mono), ui-monospace, monospace;
+  --font-sans:    var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ─── Base reset ────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background-color: var(--canvas);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Scrollbar styling ─────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--muted);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--dim);
+}
+
+/* ─── Ticker / mono text ────────────────────────────────────── */
+.font-ticker {
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+}
+
+/* ─── Signal magnitude pills ────────────────────────────────── */
+.pill-critical { @apply bg-disruption/15 text-disruption border border-disruption/30 text-xs font-ticker px-2 py-0.5 rounded; }
+.pill-major    { @apply bg-warning/15    text-warning    border border-warning/30    text-xs font-ticker px-2 py-0.5 rounded; }
+.pill-moderate { @apply bg-warning/10   text-warning/80 border border-warning/20    text-xs font-ticker px-2 py-0.5 rounded; }
+.pill-minor    { @apply bg-neutral/10   text-neutral    border border-neutral/20    text-xs font-ticker px-2 py-0.5 rounded; }
+
+/* ─── Grid overlay (graph background) ──────────────────────── */
+.grid-bg {
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ─── D3 graph specific ─────────────────────────────────────── */
+.graph-link {
+  stroke-width: 1.5;
+  fill: none;
+}
+.graph-link-cascade {
+  stroke-width: 2.5;
+  stroke-dasharray: 8 4;
+  animation: flow-dash 1.5s linear infinite;
+}
+.graph-node-ring {
+  fill: none;
+  stroke-width: 1.5;
+}
+
+@keyframes flow-dash {
+  0%   { stroke-dashoffset: 100; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* ─── Panel transitions ─────────────────────────────────────── */
+.panel-slide-in {
+  animation: slide-in-right 0.3s ease-out;
+}
+@keyframes slide-in-right {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* ─── Active card left-border pulse ─────────────────────────── */
+@keyframes border-pulse-red {
+  0%, 100% { box-shadow: -3px 0 10px rgba(255,68,68,0.35); }
+  50%       { box-shadow: -3px 0 18px rgba(255,68,68,0.75); }
+}
+@keyframes border-pulse-amber {
+  0%, 100% { box-shadow: -3px 0 10px rgba(245,158,11,0.35); }
+  50%       { box-shadow: -3px 0 18px rgba(245,158,11,0.75); }
+}
+@keyframes border-pulse-green {
+  0%, 100% { box-shadow: -3px 0 10px rgba(34,197,94,0.35); }
+  50%       { box-shadow: -3px 0 18px rgba(34,197,94,0.75); }
+}
+.border-pulse-red   { animation: border-pulse-red   2s ease-in-out infinite; }
+.border-pulse-amber { animation: border-pulse-amber 2s ease-in-out infinite; }
+.border-pulse-green { animation: border-pulse-green 2s ease-in-out infinite; }
+
+/* ─── D3 node pulse (event source outer ring) ───────────────── */
+@keyframes node-source-pulse {
+  0%, 100% { stroke-opacity: 1;   r: 40; }
+  50%       { stroke-opacity: 0.2; r: 48; }
+}
+.node-source-pulse {
+  animation: node-source-pulse 2s ease-in-out infinite;
+}
+
+/* ─── Marching ants (cascade edge overlay) ──────────────────── */
+/* Driven by D3 timer; no CSS animation needed — kept for docs */
+
+/* ─── Edge detail panel slide-in ────────────────────────────── */
+@keyframes slide-in-left {
+  from { transform: translateX(-100%); opacity: 0; }
+  to   { transform: translateX(0);     opacity: 1; }
+}
+
+/* ─── Skeleton shimmer ──────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position:  400px 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, #13161A 25%, #252A35 50%, #13161A 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+/* ─── Empty state ring rotation ─────────────────────────────── */
+@keyframes ring-rotate {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ─── Active feed card animated border ──────────────────────── */
+@keyframes active-card-border {
+  0%, 100% { box-shadow: inset 3px 0 0 #FF4444, -3px 0 14px rgba(255,68,68,0.45); }
+  50%       { box-shadow: inset 3px 0 0 #F59E0B, -3px 0 14px rgba(245,158,11,0.45); }
+}
+.active-card-animated {
+  animation: active-card-border 3s ease-in-out infinite;
+  border-left: none !important;
+}
+
+/* ─── Utilities ─────────────────────────────────────────────── */
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .border-subtle { border-color: var(--border); }
+  .bg-surface  { background-color: var(--surface); }
+  .bg-panel    { background-color: var(--panel); }
+}

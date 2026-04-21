@@ -1,0 +1,50 @@
+[
+  {
+    "name": "initial-load",
+    "screenshot_path": "screenshots\\initial-load-1776800791435.png",
+    "pass": false,
+    "score": 0,
+    "issues": [
+      "Gemini daily quota exhausted — screenshot captured but not analysed"
+    ],
+    "suggestions": [
+      "Run `npm run ui-check` tomorrow, or upgrade to a paid Gemini API plan"
+    ]
+  },
+  {
+    "name": "after-see-in-graph-click",
+    "screenshot_path": "screenshots\\after-see-in-graph-click-1776800800196.png",
+    "pass": false,
+    "score": 0,
+    "issues": [
+      "Gemini daily quota exhausted — screenshot captured but not analysed"
+    ],
+    "suggestions": [
+      "Run `npm run ui-check` tomorrow, or upgrade to a paid Gemini API plan"
+    ]
+  },
+  {
+    "name": "cascade-toggle-off",
+    "screenshot_path": "screenshots\\cascade-toggle-off-1776800810876.png",
+    "pass": false,
+    "score": 0,
+    "issues": [
+      "Gemini daily quota exhausted — screenshot captured but not analysed"
+    ],
+    "suggestions": [
+      "Run `npm run ui-check` tomorrow, or upgrade to a paid Gemini API plan"
+    ]
+  },
+  {
+    "name": "context-panel-collapsed",
+    "screenshot_path": "screenshots\\context-panel-collapsed-1776800819823.png",
+    "pass": false,
+    "score": 0,
+    "issues": [
+      "Gemini daily quota exhausted — screenshot captured but not analysed"
+    ],
+    "suggestions": [
+      "Run `npm run ui-check` tomorrow, or upgrade to a paid Gemini API plan"
+    ]
+  }
+]

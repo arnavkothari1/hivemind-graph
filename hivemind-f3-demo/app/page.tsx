@@ -1,63 +1,14 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useMemo } from "react";
 import type { FeedCard as FeedCardType, GraphInitPayload } from "@/lib/types";
 import { feedCardToGraphPayload } from "@/lib/mockData";
+import { useEventFeed } from "@/hooks/useEventFeed";
 import { EventFeed } from "@/components/EventFeed";
 import { GraphExplorer, type GraphExplorerHandle } from "@/components/GraphExplorer";
 import { DemoController } from "@/components/DemoController";
-import { ArrowRight, Hexagon } from "lucide-react";
 
 const PORTFOLIO_TICKERS = ["NVDA", "AMD", "AVGO", "INTC", "SMCI"];
-
-// ─── Graph placeholder (shown when no event is selected) ─────────────────────
-
-function GraphPlaceholder() {
-  return (
-    <div className="flex flex-col items-center justify-center h-full gap-6 select-none">
-      {/* Logo mark */}
-      <div className="relative">
-        <Hexagon
-          size={56}
-          strokeWidth={1}
-          className="text-[#252A35]"
-        />
-        <Hexagon
-          size={36}
-          strokeWidth={1}
-          className="text-[#00E5CC] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-60"
-        />
-      </div>
-
-      {/* Message */}
-      <div className="text-center space-y-2">
-        <p
-          className="text-[#E8ECF4] text-base font-medium"
-          style={{ fontFamily: "var(--font-dm-sans, sans-serif)" }}
-        >
-          Select an event to explore its graph cascade
-        </p>
-        <div className="flex items-center justify-center gap-1.5 text-[#00E5CC] font-ticker text-xs">
-          <span>Click</span>
-          <span
-            className="px-2 py-0.5 rounded text-[11px] font-semibold"
-            style={{
-              backgroundColor: "#00E5CC",
-              color: "#0D0F12",
-            }}
-          >
-            See in Graph
-          </span>
-          <span>on any signal card</span>
-          <ArrowRight size={12} />
-        </div>
-      </div>
-
-      {/* Grid hint lines */}
-      <div className="absolute inset-0 grid-bg opacity-30 pointer-events-none" />
-    </div>
-  );
-}
 
 // ─── Top header bar ───────────────────────────────────────────────────────────
 
@@ -151,6 +102,17 @@ export default function HomePage() {
   const [activeCardId,  setActiveCardId]  = useState<number | null>(null);
   const graphRef = useRef<GraphExplorerHandle>(null);
 
+  // Lift feed cards so both EventFeed and GraphExplorer share the same data
+  const { cards } = useEventFeed(1);
+
+  // All payloads for overlay mode (all cards with portfolio impact)
+  const allPayloads = useMemo<GraphInitPayload[]>(() =>
+    cards
+      .filter((c) => c.holdings_affected_count > 0)
+      .map((c) => feedCardToGraphPayload(c)),
+    [cards]
+  );
+
   const handleSeeInGraph = useCallback((card: FeedCardType) => {
     setActiveCardId(card.article_id);
     setActivePayload(feedCardToGraphPayload(card));
@@ -172,11 +134,7 @@ export default function HomePage() {
 
       {/* ── Two-panel body ── */}
       <div className="flex flex-col md:flex-row w-full h-full pt-10">
-        {/*
-          Left panel — Event Feed
-          Mobile (<768px): full width, 50vh
-          Desktop (≥768px): 380px fixed, full height
-        */}
+        {/* Left panel — Event Feed */}
         <div className="w-full md:w-[380px] shrink-0 h-[50vh] md:h-full overflow-hidden">
           <EventFeed
             activeCardId={activeCardId}
@@ -184,21 +142,19 @@ export default function HomePage() {
           />
         </div>
 
-        {/* Right panel — Graph Explorer */}
+        {/* Right panel — Graph Explorer (always rendered; manages its own mode) */}
         <div className="flex-1 relative h-[50vh] md:h-full overflow-hidden">
-          {hasActiveEvent ? (
-            <GraphExplorer
-              ref={graphRef}
-              payload={activePayload}
-              onExitEventMode={handleExitEventMode}
-            />
-          ) : (
-            <div className="relative w-full h-full grid-bg">
-              <GraphPlaceholder />
-            </div>
-          )}
+          <GraphExplorer
+            ref={graphRef}
+            payload={activePayload}
+            allPayloads={allPayloads}
+            feedCards={cards}
+            onExitEventMode={handleExitEventMode}
+            onSeeInGraph={handleSeeInGraph}
+          />
         </div>
       </div>
+
       {/* Demo controller — only visible when ?demo=true in URL */}
       <DemoController
         graphRef={graphRef}

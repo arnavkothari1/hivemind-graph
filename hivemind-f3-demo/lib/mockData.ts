@@ -292,6 +292,39 @@ export const MOCK_FEED: FeedCard[] = [
   },
 ];
 
+// ─── Portfolio Overview: ambient radial view data ─────────────────────────
+
+export const PORTFOLIO_OVERVIEW_NODES: GraphNode[] = [
+  // ── Portfolio holdings (outer ring) ──
+  { id: "NVDA",  label: "NVDA",  name: "NVIDIA Corporation",              type: "company", sector: "Semiconductors",  portfolio: true,  weight: 0.35 },
+  { id: "AMD",   label: "AMD",   name: "Advanced Micro Devices",          type: "company", sector: "Semiconductors",  portfolio: true,  weight: 0.25 },
+  { id: "AVGO",  label: "AVGO",  name: "Broadcom Inc.",                   type: "company", sector: "Semiconductors",  portfolio: true,  weight: 0.20 },
+  { id: "INTC",  label: "INTC",  name: "Intel Corporation",               type: "company", sector: "Semiconductors",  portfolio: true,  weight: 0.10 },
+  { id: "SMCI",  label: "SMCI",  name: "Super Micro Computer",            type: "company", sector: "Server Hardware", portfolio: true,  weight: 0.10 },
+  // ── Shared dependencies (inner cluster) ──
+  { id: "TSM",   label: "TSM",   name: "Taiwan Semiconductor (TSMC)",     type: "company", sector: "Foundry",         portfolio: false },
+  { id: "ASML",  label: "ASML",  name: "ASML Holding",                    type: "company", sector: "Chip Equipment",  portfolio: false },
+  { id: "ARM",   label: "ARM",   name: "Arm Holdings",                    type: "company", sector: "IP/Design",       portfolio: false },
+  { id: "SSNGY", label: "SSNGY", name: "Samsung Electronics",             type: "company", sector: "Memory/Foundry",  portfolio: false },
+];
+
+export const PORTFOLIO_OVERVIEW_EDGES: GraphEdge[] = [
+  // Supply chain (solid lines)
+  { source: "TSM",   target: "NVDA", type: "SUPPLIED_BY",   significance: "critical",  isCascadePath: false },
+  { source: "TSM",   target: "AMD",  type: "SUPPLIED_BY",   significance: "critical",  isCascadePath: false },
+  { source: "TSM",   target: "AVGO", type: "SUPPLIED_BY",   significance: "important", isCascadePath: false },
+  { source: "TSM",   target: "INTC", type: "PARTNER_JV",    significance: "important", isCascadePath: false },
+  { source: "ASML",  target: "TSM",  type: "SUPPLIED_BY",   significance: "critical",  isCascadePath: false },
+  { source: "ARM",   target: "NVDA", type: "SUPPLIED_BY",   significance: "important", isCascadePath: false },
+  { source: "ARM",   target: "AMD",  type: "SUPPLIED_BY",   significance: "important", isCascadePath: false },
+  { source: "SSNGY", target: "NVDA", type: "SUPPLIED_BY",   significance: "important", isCascadePath: false },
+  { source: "NVDA",  target: "SMCI", type: "SUPPLIES_TO",   significance: "critical",  isCascadePath: false },
+  // Competitive (dashed lines)
+  { source: "NVDA",  target: "AMD",  type: "COMPETES_WITH", significance: "important", isCascadePath: false },
+  { source: "AMD",   target: "INTC", type: "COMPETES_WITH", significance: "important", isCascadePath: false },
+  { source: "NVDA",  target: "INTC", type: "COMPETES_WITH", significance: "notable",   isCascadePath: false },
+];
+
 // ─── Helper: build GraphInitPayload from a FeedCard ───────────────────────
 
 export function feedCardToGraphPayload(card: FeedCard) {
